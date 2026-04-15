@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Growth App - リオと一緒に成長しよう</title>
+<style>
+  :root {
+    --purple-dark: #4a1a8c;
+    --purple-main: #7c3aed;
+    --purple-mid: #9d6ef5;
+    --purple-light: #c4b5fd;
+    --purple-pale: #ede9fe;
+    --purple-bg: #f5f3ff;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --danger: #ef4444;
+    --danger-light: #fee2e2;
+    --text-main: #1e1b4b;
+    --text-sub: #6b7280;
+    --white: #ffffff;
+    --shadow: 0 4px 20px rgba(124, 58, 237, 0.15);
+    --shadow-card: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    background: var(--purple-bg);
+    color: var(--text-main);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    padding-bottom: 80px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, var(--purple-dark) 0%, var(--purple-main) 100%);
+    padding: 20px 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(74,26,140,0.3);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
+  }
+  .header-title h1 {
+    font-size: 18px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 0.5px;
+  }
+  .header-title p {
+    font-size: 11px;
+    color: var(--purple-light);
+    margin-top: 2px;
+  }
+  .overall-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+    text-align: center;
+  }
+  .overall-badge .pct { font-size: 20px; font-weight: 800; color: white; }
+  .overall-badge .lbl { font-size: 9px; color: var(--purple-light); display: block; }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px 4px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.6);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .tab-btn .tab-icon { font-size: 18px; }
+  .tab-btn.active {
+    color: white;
+    background: rgba(255,255,255,0.2);
+    border-top: 2px solid var(--accent);
+  }
+
+  /* ===== CONTENT ===== */
+  .content { padding: 16px; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ===== RIO CHARACTER ===== */
+  .rio-section {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .rio-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--purple-main), var(--accent));
+  }
+
+  /* Lion SVG character */
+  .rio-face {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .rio-face svg { width: 100%; height: 100%; }
+  .rio-bubble {
+    flex: 1;
+    background: var(--purple-pale);
+    border-radius: 14px;
+    padding: 12px 14px;
+    position: relative;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--purple-dark);
+    font-weight: 600;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+  }
+  .rio-bubble::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 8px solid transparent;
+    border-right-color: var(--purple-pale);
+    border-left: none;
+  }
+  .rio-emotion-tag {
+    position: absolute;
+    top: -8px;
+    right: 10px;
+    background: var(--purple-main);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 10px;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ===== GOAL ITEM ===== */
+  .goal-item {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-card);
+    border-left: 4px solid var(--purple-main);
+    transition: transform 0.1s;
+    position: relative;
+  }
+  .goal-item:active { transform: scale(0.98); }
+  .goal-item.done { border-left-color: var(--success); opacity: 0.75; }
+  .goal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .goal-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    flex: 1;
+    line-height: 1.3;
+  }
+  .goal-done-badge {
+    background: var(--success-light);
+    color: var(--success);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .goal-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(0.9); }
+  .btn-edit { background: var(--purple-pale); color: var(--purple-main); }
+  .btn-delete { background: var(--danger-light); color: var(--danger); }
+  .goal-progress-wrap {
+    margin-bottom: 8px;
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+  .progress-pct { font-weight: 700; color: var(--purple-main); }
+  .progress-bar-bg {
+    height: 10px;
+    background: var(--purple-pale);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--purple-mid), var(--purple-main));
+    transition: width 0.4s ease;
+  }
+  .progress-bar-fill.done { background: linear-gradient(90deg, #34d399, var(--success)); }
+  .goal-update-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .progress-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--purple-pale);
+    outline: none;
+    cursor: pointer;
+  }
+  .progress-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--purple-main);
+    border: 3px solid white;
+    box-shadow: 0 1px 6px rgba(124,58,237,0.4);
+  }
+  .update-btn {
+    background: var(--purple-main);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .update-btn:active { transform: scale(0.95); background: var(--purple-dark); }
+
+  /* ===== ADD GOAL BUTTON ===== */
+  .add-btn {
+    width: 100%;
+    padding: 14px;
+    border: 2px dashed var(--purple-light);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--purple-main);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+  }
+  .add-btn:active { background: var(--purple-pale); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(30,27,75,0.6);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px 40px;
+    width: 100%;
+    max-width: 430px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-input, .form-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--purple-pale);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    color: var(--text-main);
+    background: white;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .form-input:focus, .form-textarea:focus { border-color: var(--purple-main); }
+  .form-textarea { height: 80px; resize: none; }
+  .modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn-cancel {
+    flex: 1;
+    padding: 14px;
+    border: 2px solid var(--purple-pale);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-save {
+    flex: 2;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--purple-main), var(--purple-dark));
+    color: white;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(124,58,237,0.4);
+  }
+  .btn-save:active { transform: scale(0.97); }
+
+  /* ===== PHONE TIME ===== */
+  .phone-today {
+    background: linear-gradient(135deg, var(--purple-main), var(--purple-dark));
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+    color: white;
+    box-shadow: var(--shadow);
+  }
+  .phone-today .time-display {
+    font-size: 48px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin: 8px 0;
+  }
+  .phone-today .time-label { font-size: 12px; opacity: 0.8; }
+  .phone-today .time-goal { font-size: 11px; opacity: 0.7; margin-top: 4px; }
+  .time-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .time-input-row .form-input {
+    flex: 1;
+    background: rgba(255,255,255,0.15);
+    border-color: rgba(255,255,255,0.3);
+    color: white;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .time-input-row .form-input::placeholder { color: rgba(255,255,255,0.5); }
+  .time-input-row .form-input:focus { border-color: white; }
+  .time-save-btn {
+    background: var(--accent);
+    color: var(--text-main);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .goal-time-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 4px;
+    display: block;
+    text-align: left;
+  }
+
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: white;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+  }
+  .history-date { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+  .history-time-val { font-size: 15px; font-weight: 800; color: var(--purple-main); }
+  .history-bar-wrap { flex: 1; margin: 0 12px; height: 6px; background: var(--purple-pale); border-radius: 6px; overflow: hidden; }
+  .history-bar { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--purple-mid), var(--purple-main)); }
+  .history-bar.over { background: linear-gradient(90deg, #fbbf24, var(--danger)); }
+  .history-del { background: none; border: none; color: var(--text-sub); font-size: 16px; cursor: pointer; padding: 4px; }
+
+  /* ===== STATS ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    box-shadow: var(--shadow-card);
+    text-align: center;
+  }
+  .stat-card .stat-icon { font-size: 24px; margin-bottom: 6px; }
+  .stat-card .stat-val { font-size: 24px; font-weight: 900; color: var(--purple-main); }
+  .stat-card .stat-unit { font-size: 11px; font-weight: 700; color: var(--purple-mid); }
+  .stat-card .stat-lbl { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+  .stat-card.accent { background: linear-gradient(135deg, var(--purple-main), var(--purple-dark)); }
+  .stat-card.accent .stat-val { color: white; }
+  .stat-card.accent .stat-lbl { color: var(--purple-light); }
+  .stat-card.accent .stat-unit { color: var(--purple-light); }
+
+  /* Progress ring */
+  .ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    margin-bottom: 16px;
+  }
+  .ring-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; color: var(--text-main); }
+  .ring-svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--purple-pale); stroke-width: 14; }
+  .ring-fill { fill: none; stroke: url(#ringGrad); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+  .ring-text { font-size: 28px; font-weight: 900; fill: var(--purple-main); text-anchor: middle; dominant-baseline: central; transform: rotate(90deg); transform-origin: 70px 70px; }
+  .ring-sub { font-size: 12px; fill: var(--text-sub); text-anchor: middle; dominant-baseline: central; transform: rotate(90deg); transform-origin: 70px 85px; }
+
+  /* ===== BOTTOM NAV (hidden, tabs in header) ===== */
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--purple-dark);
+    color: white;
+    padding: 12px 22px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 300;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-sub);
+  }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; font-weight: 600; }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .rio-bounce { animation: bounce 0.8s ease infinite; }
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-5deg); }
+    75% { transform: rotate(5deg); }
+  }
+  .rio-shake { animation: shake 0.4s ease; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .rio-pulse { animation: pulse 1.2s ease infinite; }
+
+  .section-hint { font-size: 11px; color: var(--text-sub); margin-bottom: 12px; text-align: center; }
+  .divider { height: 1px; background: var(--purple-pale); margin: 16px 0; }
+
+  /* Deadline chip */
+  .goal-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .meta-chip {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--purple-pale);
+    color: var(--purple-main);
+  }
+  .meta-chip.expired { background: var(--danger-light); color: var(--danger); }
+
+  /* Weekly chart */
+  .week-chart {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    height: 80px;
+    padding: 0 4px;
+  }
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar-col .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(to top, var(--purple-main), var(--purple-mid));
+    min-height: 4px;
+    transition: height 0.4s;
+  }
+  .bar-col .bar.over { background: linear-gradient(to top, var(--danger), #fbbf24); }
+  .bar-col .day-lbl { font-size: 10px; font-weight: 600; color: var(--text-sub); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>🦁 GrowthApp</h1>
+      <p>リオと一緒に成長しよう！</p>
+    </div>
+    <div class="overall-badge">
+      <span class="pct" id="overallPct">0%</span>
+      <span class="lbl">達成率</span>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('goals',this)">
+      <span class="tab-icon">🎯</span>目標
+    </button>
+    <button class="tab-btn" onclick="switchTab('phone',this)">
+      <span class="tab-icon">📱</span>スマホ
+    </button>
+    <button class="tab-btn" onclick="switchTab('stats',this)">
+      <span class="tab-icon">📊</span>統計
+    </button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ===== GOALS TAB ===== -->
+  <div class="tab-pane active" id="tab-goals">
+    <!-- Rio section -->
+    <div class="rio-section">
+      <div class="rio-face" id="rioFace"></div>
+      <div class="rio-bubble">
+        <span class="rio-emotion-tag" id="rioTag">応援</span>
+        <span id="rioMessage">目標を追加して、一緒に成長しよう！🔥</span>
+      </div>
+    </div>
+
+    <button class="add-btn" onclick="openModal()">
+      <span>＋</span> 新しい目標を追加
+    </button>
+
+    <div id="goalsList"></div>
+  </div>
+
+  <!-- ===== PHONE TAB ===== -->
+  <div class="tab-pane" id="tab-phone">
+    <div class="rio-section">
+      <div class="rio-face" id="rioFacePhone"></div>
+      <div class="rio-bubble">
+        <span class="rio-emotion-tag" id="rioTagPhone">チェック</span>
+        <span id="rioMessagePhone">今日のスマホ使用時間を記録しよう！</span>
+      </div>
+    </div>
+
+    <div class="phone-today">
+      <div class="time-label">今日の使用時間</div>
+      <div class="time-display" id="todayTimeDisplay">0<span style="font-size:24px">時間</span>0<span style="font-size:24px">分</span></div>
+      <div class="time-goal" id="todayGoalLabel">目標: 設定なし</div>
+      <div class="time-input-row">
+        <div style="flex:1">
+          <span class="goal-time-label">時間 (h)</span>
+          <input class="form-input" type="number" id="phoneHours" placeholder="0" min="0" max="24">
+        </div>
+        <div style="flex:1">
+          <span class="goal-time-label">分 (m)</span>
+          <input class="form-input" type="number" id="phoneMinutes" placeholder="0" min="0" max="59">
+        </div>
+        <button class="time-save-btn" onclick="savePhoneTime()">記録</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⏱ 目標使用時間を設定</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="flex:1">
+          <input class="form-input" type="number" id="goalHours" placeholder="目標 h" min="0" max="24">
+        </div>
+        <div style="flex:1">
+          <input class="form-input" type="number" id="goalMinutes" placeholder="目標 m" min="0" max="59">
+        </div>
+        <button class="update-btn" style="padding:12px 16px" onclick="saveTimeGoal()">設定</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 今週の記録</div>
+      <div class="week-chart" id="weekChart"></div>
+    </div>
+
+    <div class="card" id="phoneHistoryCard">
+      <div class="card-title">📋 履歴</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- ===== STATS TAB ===== -->
+  <div class="tab-pane" id="tab-stats">
+    <div class="rio-section">
+      <div class="rio-face" id="rioFaceStats"></div>
+      <div class="rio-bubble">
+        <span class="rio-emotion-tag" id="rioTagStats">レポート</span>
+        <span id="rioMessageStats">あなたの成長記録だよ！続けることが大切！</span>
+      </div>
+    </div>
+
+    <div class="ring-wrap">
+      <div class="ring-title">🎯 総合目標達成率</div>
+      <svg class="ring-svg" viewBox="0 0 140 140">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#9d6ef5"/>
+            <stop offset="100%" style="stop-color:#4a1a8c"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="70" cy="70" r="56"/>
+        <circle class="ring-fill" cx="70" cy="70" r="56" id="ringFill"
+          stroke-dasharray="351.86" stroke-dashoffset="351.86"/>
+        <text class="ring-text" x="70" y="68" id="ringPctText">0%</text>
+        <text class="ring-sub" x="70" y="88" id="ringSubText">目標達成</text>
+      </svg>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-val" id="statGoalTotal">0</div>
+        <div class="stat-unit">個</div>
+        <div class="stat-lbl">登録目標</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-val" id="statGoalDone">0</div>
+        <div class="stat-unit">個</div>
+        <div class="stat-lbl">達成目標</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📱</div>
+        <div class="stat-val" id="statAvgPhone">0</div>
+        <div class="stat-unit">時間</div>
+        <div class="stat-lbl">平均スマホ時間</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-val" id="statStreak">0</div>
+        <div class="stat-unit">日</div>
+        <div class="stat-lbl">連続記録</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏆 達成目標一覧</div>
+      <div id="doneGoalsList"></div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBg(event)">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">新しい目標を追加</div>
+    <div class="form-group">
+      <label class="form-label">目標タイトル</label>
+      <input class="form-input" id="goalNameInput" type="text" placeholder="例: 毎朝6時に起きる">
+    </div>
+    <div class="form-group">
+      <label class="form-label">詳細・メモ（任意）</label>
+      <textarea class="form-textarea" id="goalNoteInput" placeholder="例: 睡眠の質を上げて生産性を高めたい"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">期限（任意）</label>
+      <input class="form-input" id="goalDeadlineInput" type="date">
+    </div>
+    <div class="modal-buttons">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-save" onclick="saveGoal()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// =====================
+// DATA MODEL
+// =====================
+let goals = JSON.parse(localStorage.getItem('growth_goals') || '[]');
+let phoneData = JSON.parse(localStorage.getItem('growth_phone') || '{}');
+// phoneData = { 'YYYY-MM-DD': { hours, minutes }, ... }
+let phoneGoal = JSON.parse(localStorage.getItem('growth_phone_goal') || 'null');
+// phoneGoal = { hours, minutes } or null
+
+let editingGoalId = null;
+
+function saveGoals() { localStorage.setItem('growth_goals', JSON.stringify(goals)); }
+function savePhone() { localStorage.setItem('growth_phone', JSON.stringify(phoneData)); }
+function savePhoneGoalLS() { localStorage.setItem('growth_phone_goal', JSON.stringify(phoneGoal)); }
+
+function todayKey() {
+  const d = new Date();
+  return d.toISOString().split('T')[0];
+}
+
+// =====================
+// RIO EMOTIONS
+// =====================
+const rioEmotions = {
+  cheer:  { tag: '応援', color: '#7c3aed', messages: [
+    '一歩一歩進もう！君ならできる！💪',
+    'コツコツ積み上げよう！🔥',
+    '今日も頑張ってるね！応援してるよ！',
+    '小さな努力が大きな成果を生む！✨'
+  ]},
+  praise: { tag: '褒める', color: '#10b981', messages: [
+    'すごい！よく頑張ったね！🎉',
+    '最高だよ！その調子でいこう！⭐',
+    'やったね！本当に素晴らしい！🏆',
+    '最強！どんどん進化してるよ！🚀'
+  ]},
+  scold:  { tag: '喝！', color: '#f59e0b', messages: [
+    'もっとできるはず！気合い入れて！😤',
+    '甘えてる場合じゃないよ！頑張れ！',
+    '自分に負けるな！今すぐ行動しよう！',
+    'ここで諦めたら後悔するよ！🦁'
+  ]},
+  sad:    { tag: '心配', color: '#6366f1', messages: [
+    '一緒に頑張ろう。諦めないで…😢',
+    '苦しい時こそ成長できる。信じてるよ',
+    '焦らなくていい。まず一歩だけ踏み出して',
+    '大丈夫。リオがずっと応援してるから🦁'
+  ]}
+};
+
+function getEmotionFromPct(pct) {
+  if (pct >= 80) return 'praise';
+  if (pct >= 50) return 'cheer';
+  if (pct >= 20) return 'scold';
+  return 'sad';
+}
+
+function getRioSVG(emotion) {
+  // Colors
+  const bodyColor = '#f9a825';
+  const maneColor = '#e65100';
+  const darkColor = '#bf360c';
+  const noseColor = '#c2185b';
+
+  // Eye and mouth shapes per emotion
+  const configs = {
+    cheer: {
+      leftEye: '<ellipse cx="46" cy="52" rx="6" ry="7" fill="#1a1a1a"/>'+
+               '<circle cx="48.5" cy="49.5" r="2" fill="white"/>'+
+               '<circle cx="44" cy="56" r="1.5" fill="white" opacity="0.6"/>',
+      rightEye:'<ellipse cx="94" cy="52" rx="6" ry="7" fill="#1a1a1a"/>'+
+               '<circle cx="96.5" cy="49.5" r="2" fill="white"/>'+
+               '<circle cx="91" cy="56" r="1.5" fill="white" opacity="0.6"/>',
+      mouth:  '<path d="M55 75 Q70 88 85 75" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+      blush:  '<ellipse cx="40" cy="65" rx="9" ry="5" fill="#ffcdd2" opacity="0.6"/>'+
+              '<ellipse cx="100" cy="65" rx="9" ry="5" fill="#ffcdd2" opacity="0.6"/>',
+      sparkle:'<text x="18" y="25" font-size="14" opacity="0.9">✨</text>'+
+              '<text x="100" y="20" font-size="12" opacity="0.8">⭐</text>'
+    },
+    praise: {
+      leftEye: '<path d="M40 50 Q46 42 52 50" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+               '<ellipse cx="46" cy="56" rx="5" ry="3" fill="#1a1a1a"/>',
+      rightEye:'<path d="M88 50 Q94 42 100 50" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+               '<ellipse cx="94" cy="56" rx="5" ry="3" fill="#1a1a1a"/>',
+      mouth:  '<path d="M52 73 Q70 92 88 73" stroke="#1a1a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
+              '<path d="M52 73 Q70 90 88 73" fill="#e91e63" opacity="0.3"/>',
+      blush:  '<ellipse cx="38" cy="66" rx="10" ry="6" fill="#f48fb1" opacity="0.7"/>'+
+              '<ellipse cx="102" cy="66" rx="10" ry="6" fill="#f48fb1" opacity="0.7"/>',
+      sparkle:'<text x="10" y="22" font-size="16" opacity="0.9">🌟</text>'+
+              '<text x="100" y="18" font-size="14" opacity="0.9">🎉</text>'
+    },
+    scold: {
+      leftEye: '<ellipse cx="46" cy="53" rx="6" ry="6" fill="#1a1a1a"/>'+
+               '<circle cx="48" cy="51" r="2" fill="white"/>'+
+               '<path d="M38 45 Q46 48 54 45" stroke="#bf360c" stroke-width="3" fill="none" stroke-linecap="round"/>',
+      rightEye:'<ellipse cx="94" cy="53" rx="6" ry="6" fill="#1a1a1a"/>'+
+               '<circle cx="96" cy="51" r="2" fill="white"/>'+
+               '<path d="M86 45 Q94 48 102 45" stroke="#bf360c" stroke-width="3" fill="none" stroke-linecap="round"/>',
+      mouth:  '<path d="M57 78 Q70 70 83 78" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+      blush:  '',
+      sparkle:'<text x="5" y="18" font-size="14" opacity="0.8">😤</text>'+
+              '<text x="108" y="22" font-size="12" opacity="0.8">💢</text>'
+    },
+    sad: {
+      leftEye: '<ellipse cx="46" cy="54" rx="6" ry="5" fill="#1a1a1a"/>'+
+               '<circle cx="44" cy="52" r="2" fill="white"/>'+
+               '<path d="M42 48 Q43 60 42 62" stroke="#90caf9" stroke-width="2" fill="none" stroke-linecap="round"/>',
+      rightEye:'<ellipse cx="94" cy="54" rx="6" ry="5" fill="#1a1a1a"/>'+
+               '<circle cx="92" cy="52" r="2" fill="white"/>'+
+               '<path d="M96 48 Q97 60 96 62" stroke="#90caf9" stroke-width="2" fill="none" stroke-linecap="round"/>',
+      mouth:  '<path d="M57 80 Q70 72 83 80" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+      blush:  '',
+      sparkle:'<text x="15" y="25" font-size="12" opacity="0.7">😢</text>'+
+              '<text x="105" y="22" font-size="12" opacity="0.7">💧</text>'
+    }
+  };
+  const c = configs[emotion] || configs.cheer;
+
+  return `<svg viewBox="0 0 140 130" xmlns="http://www.w3.org/2000/svg">
+  <!-- Mane -->
+  <ellipse cx="70" cy="72" rx="54" ry="52" fill="${maneColor}"/>
+  <!-- Mane texture -->
+  <ellipse cx="28" cy="55" rx="14" ry="18" fill="${darkColor}" opacity="0.5"/>
+  <ellipse cx="112" cy="55" rx="14" ry="18" fill="${darkColor}" opacity="0.5"/>
+  <ellipse cx="45" cy="28" rx="14" ry="16" fill="${darkColor}" opacity="0.5"/>
+  <ellipse cx="95" cy="28" rx="14" ry="16" fill="${darkColor}" opacity="0.5"/>
+  <ellipse cx="70" cy="22" rx="18" ry="14" fill="${darkColor}" opacity="0.4"/>
+  <!-- Face -->
+  <ellipse cx="70" cy="70" rx="40" ry="38" fill="${bodyColor}"/>
+  <!-- Ears -->
+  <ellipse cx="30" cy="38" rx="11" ry="12" fill="${bodyColor}"/>
+  <ellipse cx="110" cy="38" rx="11" ry="12" fill="${bodyColor}"/>
+  <ellipse cx="30" cy="38" rx="7" ry="8" fill="${noseColor}" opacity="0.3"/>
+  <ellipse cx="110" cy="38" rx="7" ry="8" fill="${noseColor}" opacity="0.3"/>
+  <!-- Cheeks / muzzle -->
+  <ellipse cx="70" cy="78" rx="22" ry="16" fill="#ffd54f" opacity="0.5"/>
+  <!-- Eyes -->
+  ${c.leftEye}
+  ${c.rightEye}
+  <!-- Nose -->
+  <ellipse cx="70" cy="68" rx="6" ry="4" fill="${noseColor}"/>
+  <ellipse cx="68" cy="67" rx="2" ry="1.5" fill="white" opacity="0.5"/>
+  <!-- Nose lines -->
+  <path d="M70 72 L62 78" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>
+  <path d="M70 72 L78 78" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>
+  <!-- Mouth -->
+  ${c.mouth}
+  <!-- Blush -->
+  ${c.blush}
+  <!-- Sparkle / emotion extras -->
+  ${c.sparkle}
+</svg>`;
+}
+
+function updateRio(containerId, tagId, msgId, emotion) {
+  const em = rioEmotions[emotion];
+  const face = document.getElementById(containerId);
+  const tag = document.getElementById(tagId);
+  const msg = document.getElementById(msgId);
+  if (!face) return;
+  face.innerHTML = getRioSVG(emotion);
+  tag.textContent = em.tag;
+  tag.style.background = em.color;
+  const messages = em.messages;
+  msg.textContent = messages[Math.floor(Math.random() * messages.length)];
+  // animation
+  face.className = 'rio-face';
+  if (emotion === 'praise') face.classList.add('rio-bounce');
+  else if (emotion === 'scold') face.classList.add('rio-shake');
+  else if (emotion === 'cheer') face.classList.add('rio-pulse');
+}
+
+// =====================
+// GOALS
+// =====================
+function getOverallPct() {
+  if (goals.length === 0) return 0;
+  const sum = goals.reduce((a, g) => a + g.progress, 0);
+  return Math.round(sum / goals.length);
+}
+
+function renderGoals() {
+  const list = document.getElementById('goalsList');
+  if (goals.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🎯</div>
+      <p>目標がまだありません<br>最初の目標を追加しよう！</p>
+    </div>`;
+    return;
+  }
+  list.innerHTML = goals.map(g => goalItemHTML(g)).join('');
+}
+
+function goalItemHTML(g) {
+  const isDone = g.progress >= 100;
+  const deadline = g.deadline ? new Date(g.deadline) : null;
+  const expired = deadline && deadline < new Date() && !isDone;
+  const deadlineStr = deadline ? deadline.toLocaleDateString('ja-JP', {month:'numeric', day:'numeric'}) : null;
+
+  return `<div class="goal-item ${isDone ? 'done' : ''}" id="goal-${g.id}">
+    <div class="goal-header">
+      <div>
+        <div class="goal-name">${escHtml(g.name)}</div>
+        ${g.note ? `<div style="font-size:11px;color:#6b7280;margin-top:2px">${escHtml(g.note)}</div>` : ''}
+        <div class="goal-meta">
+          ${deadlineStr ? `<span class="meta-chip ${expired?'expired':''}">📅 ${deadlineStr}${expired?' (期限切れ)':''}</span>` : ''}
+          ${isDone ? '<span class="goal-done-badge">✅ 達成！</span>' : ''}
+        </div>
+      </div>
+      <div class="goal-actions">
+        <button class="icon-btn btn-edit" onclick="openModal('${g.id}')">✏️</button>
+        <button class="icon-btn btn-delete" onclick="deleteGoal('${g.id}')">🗑</button>
+      </div>
+    </div>
+    <div class="goal-progress-wrap">
+      <div class="progress-labels">
+        <span>進捗</span>
+        <span class="progress-pct">${g.progress}%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill ${isDone?'done':''}" style="width:${g.progress}%"></div>
+      </div>
+    </div>
+    <div class="goal-update-row">
+      <input class="progress-slider" type="range" min="0" max="100" value="${g.progress}"
+        oninput="this.nextElementSibling.textContent=this.value+'%'"
+        onchange="">
+      <span style="font-size:12px;font-weight:700;color:var(--purple-main);min-width:36px">${g.progress}%</span>
+      <button class="update-btn" onclick="updateProgress('${g.id}', this)">更新</button>
+    </div>
+  </div>`;
+}
+
+function updateProgress(id, btn) {
+  const item = document.getElementById('goal-' + id);
+  const slider = item.querySelector('.progress-slider');
+  const newPct = parseInt(slider.value);
+  const goal = goals.find(g => g.id === id);
+  if (!goal) return;
+  const oldPct = goal.progress;
+  goal.progress = newPct;
+  saveGoals();
+  renderGoals();
+  updateAllRio();
+  updateStats();
+  if (newPct >= 100 && oldPct < 100) {
+    showToast('🎉 目標達成！おめでとう！');
+  } else if (newPct > oldPct) {
+    showToast('✅ 進捗を更新したよ！');
+  }
+}
+
+function deleteGoal(id) {
+  goals = goals.filter(g => g.id !== id);
+  saveGoals();
+  renderGoals();
+  updateAllRio();
+  updateStats();
+  showToast('🗑 目標を削除しました');
+}
+
+// =====================
+// MODAL
+// =====================
+function openModal(editId) {
+  editingGoalId = editId || null;
+  const overlay = document.getElementById('modalOverlay');
+  document.getElementById('modalTitle').textContent = editId ? '目標を編集' : '新しい目標を追加';
+  if (editId) {
+    const g = goals.find(x => x.id === editId);
+    document.getElementById('goalNameInput').value = g.name;
+    document.getElementById('goalNoteInput').value = g.note || '';
+    document.getElementById('goalDeadlineInput').value = g.deadline || '';
+  } else {
+    document.getElementById('goalNameInput').value = '';
+    document.getElementById('goalNoteInput').value = '';
+    document.getElementById('goalDeadlineInput').value = '';
+  }
+  overlay.classList.add('open');
+  setTimeout(() => document.getElementById('goalNameInput').focus(), 300);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingGoalId = null;
+}
+
+function closeModalOnBg(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function saveGoal() {
+  const name = document.getElementById('goalNameInput').value.trim();
+  if (!name) { showToast('⚠️ タイトルを入力してください'); return; }
+  const note = document.getElementById('goalNoteInput').value.trim();
+  const deadline = document.getElementById('goalDeadlineInput').value;
+
+  if (editingGoalId) {
+    const g = goals.find(x => x.id === editingGoalId);
+    g.name = name; g.note = note; g.deadline = deadline;
+    showToast('✏️ 目標を更新しました');
+  } else {
+    goals.push({ id: Date.now().toString(), name, note, deadline, progress: 0, createdAt: new Date().toISOString() });
+    showToast('🎯 新しい目標を追加したよ！');
+  }
+  saveGoals();
+  closeModal();
+  renderGoals();
+  updateAllRio();
+  updateStats();
+}
+
+// =====================
+// PHONE TIME
+// =====================
+function savePhoneTime() {
+  const h = parseInt(document.getElementById('phoneHours').value) || 0;
+  const m = parseInt(document.getElementById('phoneMinutes').value) || 0;
+  if (h === 0 && m === 0) { showToast('⚠️ 時間を入力してください'); return; }
+  const key = todayKey();
+  phoneData[key] = { hours: h, minutes: m };
+  savePhone();
+  document.getElementById('phoneHours').value = '';
+  document.getElementById('phoneMinutes').value = '';
+  renderPhone();
+  showToast('📱 使用時間を記録したよ！');
+}
+
+function saveTimeGoal() {
+  const h = parseInt(document.getElementById('goalHours').value) || 0;
+  const m = parseInt(document.getElementById('goalMinutes').value) || 0;
+  phoneGoal = { hours: h, minutes: m };
+  savePhoneGoalLS();
+  renderPhone();
+  showToast('⏱ 目標時間を設定しました！');
+}
+
+function deleteHistory(key) {
+  delete phoneData[key];
+  savePhone();
+  renderPhone();
+}
+
+function toMinutes(h, m) { return h * 60 + m; }
+function formatTime(h, m) {
+  if (h === 0) return `${m}分`;
+  if (m === 0) return `${h}時間`;
+  return `${h}時間${m}分`;
+}
+
+function renderPhone() {
+  const key = todayKey();
+  const today = phoneData[key];
+  const th = today ? today.hours : 0;
+  const tm = today ? today.minutes : 0;
+
+  // display
+  document.getElementById('todayTimeDisplay').innerHTML =
+    `${th}<span style="font-size:24px">時間</span>${tm}<span style="font-size:24px">分</span>`;
+
+  // goal label
+  if (phoneGoal) {
+    const over = phoneGoal && toMinutes(th, tm) > toMinutes(phoneGoal.hours, phoneGoal.minutes);
+    document.getElementById('todayGoalLabel').textContent =
+      `目標: ${formatTime(phoneGoal.hours, phoneGoal.minutes)}  ${over ? '⚠️超過！' : '✅OK'}`;
+    // pre-fill goal inputs
+    document.getElementById('goalHours').value = phoneGoal.hours || '';
+    document.getElementById('goalMinutes').value = phoneGoal.minutes || '';
+  } else {
+    document.getElementById('todayGoalLabel').textContent = '目標: 設定なし';
+  }
+
+  // history
+  const keys = Object.keys(phoneData).sort().reverse().slice(0, 14);
+  const histEl = document.getElementById('historyList');
+  if (keys.length === 0) {
+    histEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-sub);font-size:13px">記録がまだありません</div>';
+  } else {
+    const maxMins = Math.max(...keys.map(k => toMinutes(phoneData[k].hours, phoneData[k].minutes)), 60);
+    histEl.innerHTML = keys.map(k => {
+      const d = phoneData[k];
+      const mins = toMinutes(d.hours, d.minutes);
+      const goalMins = phoneGoal ? toMinutes(phoneGoal.hours, phoneGoal.minutes) : null;
+      const over = goalMins && mins > goalMins;
+      const barPct = Math.min(100, (mins / maxMins) * 100);
+      const dateLabel = k === todayKey() ? '今日' : new Date(k+'T00:00:00').toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'});
+      return `<div class="history-item">
+        <span class="history-date">${dateLabel}</span>
+        <div class="history-bar-wrap">
+          <div class="history-bar ${over?'over':''}" style="width:${barPct}%"></div>
+        </div>
+        <span class="history-time-val">${formatTime(d.hours, d.minutes)}</span>
+        <button class="history-del" onclick="deleteHistory('${k}')">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  // week chart
+  renderWeekChart();
+
+  // Rio for phone
+  updatePhoneRio(th, tm);
+}
+
+function renderWeekChart() {
+  const chart = document.getElementById('weekChart');
+  const days = ['日','月','火','水','木','金','土'];
+  const today = new Date();
+  const cols = [];
+  const allMins = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().split('T')[0];
+    const rec = phoneData[key];
+    const mins = rec ? toMinutes(rec.hours, rec.minutes) : 0;
+    allMins.push(mins);
+    cols.push({ day: days[d.getDay()], mins, isToday: i === 0 });
+  }
+  const maxM = Math.max(...allMins, 60);
+  const goalMins = phoneGoal ? toMinutes(phoneGoal.hours, phoneGoal.minutes) : null;
+  chart.innerHTML = cols.map(c => {
+    const h = Math.round((c.mins / maxM) * 70);
+    const over = goalMins && c.mins > goalMins;
+    return `<div class="bar-col">
+      <div class="bar ${over?'over':''}" style="height:${h}px"></div>
+      <div class="day-lbl" style="${c.isToday?'color:var(--purple-main);font-weight:800':''}">${c.day}</div>
+    </div>`;
+  }).join('');
+}
+
+function updatePhoneRio(hours, minutes) {
+  if (!phoneGoal) {
+    updateRio('rioFacePhone','rioTagPhone','rioMessagePhone','cheer');
+    document.getElementById('rioMessagePhone').textContent = '今日のスマホ使用時間を記録しよう！';
+    return;
+  }
+  const used = toMinutes(hours, minutes);
+  const goal = toMinutes(phoneGoal.hours, phoneGoal.minutes);
+  const ratio = goal > 0 ? used / goal : 0;
+  let emotion = 'praise';
+  if (ratio > 1.5) emotion = 'sad';
+  else if (ratio > 1.0) emotion = 'scold';
+  else if (ratio > 0.7) emotion = 'cheer';
+  else emotion = 'praise';
+  updateRio('rioFacePhone','rioTagPhone','rioMessagePhone', emotion);
+  if (emotion === 'praise') document.getElementById('rioMessagePhone').textContent = `目標内に収まってるよ！すごい！👏`;
+  else if (emotion === 'cheer') document.getElementById('rioMessagePhone').textContent = `もう少しで目標時間だよ！気をつけて！`;
+  else if (emotion === 'scold') document.getElementById('rioMessagePhone').textContent = `スマホ使いすぎ！目標を超えてるよ！😤`;
+  else document.getElementById('rioMessagePhone').textContent = `かなり使いすぎ…もっとリアルに集中しよう！`;
+}
+
+// =====================
+// STATS
+// =====================
+function updateStats() {
+  const total = goals.length;
+  const done = goals.filter(g => g.progress >= 100).length;
+  const pct = getOverallPct();
+
+  document.getElementById('statGoalTotal').textContent = total;
+  document.getElementById('statGoalDone').textContent = done;
+  document.getElementById('overallPct').textContent = pct + '%';
+
+  // Ring
+  const circumference = 2 * Math.PI * 56; // 351.86
+  const offset = circumference - (pct / 100) * circumference;
+  document.getElementById('ringFill').style.strokeDashoffset = offset;
+  document.getElementById('ringPctText').textContent = pct + '%';
+  document.getElementById('ringSubText').textContent = `${done}/${total}達成`;
+
+  // Avg phone
+  const phoneKeys = Object.keys(phoneData);
+  if (phoneKeys.length > 0) {
+    const totalMins = phoneKeys.reduce((a,k) => a + toMinutes(phoneData[k].hours, phoneData[k].minutes), 0);
+    const avgMins = totalMins / phoneKeys.length;
+    const avgH = (avgMins / 60).toFixed(1);
+    document.getElementById('statAvgPhone').textContent = avgH;
+  } else {
+    document.getElementById('statAvgPhone').textContent = '0';
+  }
+
+  // Streak (consecutive days with phone data)
+  let streak = 0;
+  const checkDate = new Date();
+  while (true) {
+    const key = checkDate.toISOString().split('T')[0];
+    if (phoneData[key]) { streak++; checkDate.setDate(checkDate.getDate() - 1); }
+    else break;
+  }
+  document.getElementById('statStreak').textContent = streak;
+
+  // Done goals list
+  const doneGoals = goals.filter(g => g.progress >= 100);
+  const doneEl = document.getElementById('doneGoalsList');
+  if (doneGoals.length === 0) {
+    doneEl.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-sub);font-size:13px">まだ達成した目標はありません</div>';
+  } else {
+    doneEl.innerHTML = doneGoals.map(g => `
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--purple-pale)">
+        <span style="font-size:20px">🏆</span>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--text-main)">${escHtml(g.name)}</div>
+          ${g.note ? `<div style="font-size:11px;color:var(--text-sub)">${escHtml(g.note)}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// =====================
+// RIO - ALL
+// =====================
+function updateAllRio() {
+  const pct = getOverallPct();
+  const emotion = getEmotionFromPct(pct);
+  updateRio('rioFace', 'rioTag', 'rioMessage', emotion);
+  updateRio('rioFaceStats', 'rioTagStats', 'rioMessageStats', emotion);
+}
+
+// =====================
+// TABS
+// =====================
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'phone') renderPhone();
+  if (name === 'stats') updateStats();
+}
+
+// =====================
+// TOAST
+// =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// =====================
+// HELPERS
+// =====================
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// =====================
+// INIT
+// =====================
+(function init() {
+  renderGoals();
+  updateAllRio();
+  updateStats();
+  renderPhone();
+  // Init phone tab rio
+  const todayRec = phoneData[todayKey()];
+  if (todayRec) {
+    updatePhoneRio(todayRec.hours, todayRec.minutes);
+  }
+})();
+</script>
+</body>
+</html>
